@@ -1,0 +1,103 @@
+$ python3 --version
+Python 3.12.3
+
+$ python3 -m unittest discover -v
+test_configured_adapter_fails_closed (tests.test_context.AdapterTests.test_configured_adapter_fails_closed) ... ok
+test_unconfigured_adapter (tests.test_context.AdapterTests.test_unconfigured_adapter) ... ok
+test_persistence_and_datapack_isolation (tests.test_context.StoreTests.test_persistence_and_datapack_isolation) ... ok
+test_private_records_excluded_before_ranking_and_costing (tests.test_context.StoreTests.test_private_records_excluded_before_ranking_and_costing) ... ok
+test_rank_cost_and_missing_terms (tests.test_context.StoreTests.test_rank_cost_and_missing_terms) ... ok
+test_replay_uses_original_evidence_after_new_writes (tests.test_context.StoreTests.test_replay_uses_original_evidence_after_new_writes) ... ok
+test_version_history_survives_reopen (tests.test_context.StoreTests.test_version_history_survives_reopen) ... ok
+test_cli_across_processes (tests.test_crew.CommandTests.test_cli_across_processes) ... ok
+test_coverage_requires_evidence_and_scene_specific_answer (tests.test_crew.CrewTests.test_coverage_requires_evidence_and_scene_specific_answer) ... ok
+test_director_reacts_to_changed_evidence (tests.test_crew.CrewTests.test_director_reacts_to_changed_evidence) ... ok
+test_each_task_saves_over_60_percent_with_full_coverage_and_parity (tests.test_crew.CrewTests.test_each_task_saves_over_60_percent_with_full_coverage_and_parity) ... ok
+test_editor_abstains_without_shared_locks (tests.test_crew.CrewTests.test_editor_abstains_without_shared_locks) ... ok
+test_later_editor_recalls_rejections_and_creates_v2 (tests.test_crew.CrewTests.test_later_editor_recalls_rejections_and_creates_v2) ... ok
+test_pickup_compares_every_field_and_can_pass (tests.test_crew.CrewTests.test_pickup_compares_every_field_and_can_pass) ... ok
+test_post_demo_search_prioritizes_sources_over_derivative_text (tests.test_crew.CrewTests.test_post_demo_search_prioritizes_sources_over_derivative_text) ... ok
+test_producer_checks_each_constraint_and_inclusive_limits (tests.test_crew.CrewTests.test_producer_checks_each_constraint_and_inclusive_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 12.205s
+
+OK
+
+$ python3 -m continuity_crew demo
+CONTINUITY CREW / Last Return
+LocalMockMeko | offline development stand-in | no live Meko or LLM calls
+Datapack: last-return | production bible and edit-plan v1 loaded
+
+SESSION 1 / Week 2 / Stairs and vestibule
+[C035] DIRECTOR / direct
+  S04 look=cool dusk | position=west landing | select=04B | reason=clean eyeline | reject=04A (boom in frame)
+  S05 look=warm spill | position=doorway mark | select=05A | reason=precise key tap | reject=05B (focus drift)
+  Keep the framing brief and choose the only clean take per scene.
+  Published shared memory for S04 and S05.
+[C038] CONTINUITY / log
+  S04 prop=brass key | hand=left | costume=green coat | position=west landing
+  S05 prop=brass key | hand=left | costume=green coat unbuttoned | position=doorway mark
+  Carry the director's marks into the prop and costume log.
+  Published shared memory for S04 and S05.
+Pickup proposal: S04 with the brass key in the right hand.
+[C041] CONTINUITY / check
+  S04 CONFLICT: hand=right should be hand=left. Reference: prop=brass key | hand=left | costume=green coat | position=west landing
+  Compare the pickup with the shared match log before rolling.
+
+SESSION 2 / Week 4 / Fresh JSON store instance, no re-brief
+[C042] EDITOR / edit
+  S04 Cut to 04B (clean eyeline) at west landing. Match brass key in left hand. Reject 04A (boom in frame).
+  S05 Cut to 05A (precise key tap) at doorway mark. Match brass key in left hand. Reject 05B (focus drift).
+  Follow the director's selects and cut on the key across both marks.
+  Saved edit-plan v2.
+[C044] PRODUCER / plan
+  HOLD: $25 over budget, location outside permit, late wrap. Limits: $85, library vestibule or radio booth, 20:00.
+  Check $110 at roof terrace through 21:15 against all three constraints.
+
+Estimated context tokens (ceil(chars/4)) | facts in BOTH slice and answer
+Task                    Full   Slice    Saved   Facts
+director/direct         1356     121    91.1%   12/12
+continuity/log          1403     113    91.9%     8/8
+continuity/check        1523      27    98.2%     4/4
+editor/edit             1460     125    91.4%   14/14
+producer/plan           1521      45    97.0%     4/4
+Total                   7263     431    94.1%   42/42
+
+Replay C042 | editor | query: S04 S05 lock match
+  [C040 memory continuity S05 match] prop=brass key | hand=left | costume=green coat unbuttoned | position=doorway mark (score 14, ~30 tokens, matched match, s05)
+  [C039 memory continuity S04 match] prop=brass key | hand=left | costume=green coat | position=west landing (score 14, ~27 tokens, matched match, s04)
+  [C037 memory director S05 lock] look=warm spill | position=doorway mark | select=05A | reason=precise key tap | reject=05B (focus drift) (score 14, ~34 tokens, matched lock, s05)
+  [C036 memory director S04 lock] look=cool dusk | position=west landing | select=04B | reason=clean eyeline | reject=04A (boom in frame) (score 14, ~34 tokens, matched lock, s04)
+  Missing query terms in slice: none
+Decision:
+  S04 Cut to 04B (clean eyeline) at west landing. Match brass key in left hand. Reject 04A (boom in frame).
+  S05 Cut to 05A (precise key tap) at doorway mark. Match brass key in left hand. Reject 05B (focus drift).
+Why: Follow the director's selects and cut on the key across both marks.
+Context: ~125 of 1460 tokens (91.4% saved)
+
+Saved .crew/last-return.json
+
+$ python3 -m continuity_crew stats
+
+Estimated context tokens (ceil(chars/4)) | facts in BOTH slice and answer
+Task                    Full   Slice    Saved   Facts
+director/direct         1356     121    91.1%   12/12
+continuity/log          1403     113    91.9%     8/8
+continuity/check        1523      27    98.2%     4/4
+editor/edit             1460     125    91.4%   14/14
+producer/plan           1521      45    97.0%     4/4
+Total                   7263     431    94.1%   42/42
+
+$ python3 -m continuity_crew trace editor C042
+Replay C042 | editor | query: S04 S05 lock match
+  [C040 memory continuity S05 match] prop=brass key | hand=left | costume=green coat unbuttoned | position=doorway mark (score 14, ~30 tokens, matched match, s05)
+  [C039 memory continuity S04 match] prop=brass key | hand=left | costume=green coat | position=west landing (score 14, ~27 tokens, matched match, s04)
+  [C037 memory director S05 lock] look=warm spill | position=doorway mark | select=05A | reason=precise key tap | reject=05B (focus drift) (score 14, ~34 tokens, matched lock, s05)
+  [C036 memory director S04 lock] look=cool dusk | position=west landing | select=04B | reason=clean eyeline | reject=04A (boom in frame) (score 14, ~34 tokens, matched lock, s04)
+  Missing query terms in slice: none
+Decision:
+  S04 Cut to 04B (clean eyeline) at west landing. Match brass key in left hand. Reject 04A (boom in frame).
+  S05 Cut to 05A (precise key tap) at doorway mark. Match brass key in left hand. Reject 05B (focus drift).
+Why: Follow the director's selects and cut on the key across both marks.
+Context: ~125 of 1460 tokens (91.4% saved)
